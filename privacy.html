@@ -42,6 +42,7 @@
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
+  <meta charset="utf-8"/>
   <meta content="Privacy Policy and Terms of Use for JavStream HD." name="description"/>
   <meta content="index, follow" name="robots"/>
   <meta content="#0f1115" name="theme-color"/>
@@ -870,6 +871,7 @@
       flex-shrink: 0;
     }
     </style>
+  <link rel="preload" as="image" href="${escapeHtml(coverSrc)}" fetchpriority="high">
 </head>
 <body>
   
@@ -1096,7 +1098,7 @@
         const hasCover = Boolean(coverFile);
         const coverSrc = hasCover ? `${siteBase}covers/${encodeURIComponent(coverFile)}` : "";
         const imgTag = hasCover
-          ? `<img class="lite-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(code)}" loading="lazy" decoding="async" onerror="const p=this.parentElement;if(p)p.classList.remove('has-cover');this.remove();" />`
+          ? `<img fetchpriority="high" class="lite-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(code)}" decoding="sync" onerror="const p=this.parentElement;if(p)p.classList.remove('has-cover');this.remove();" />`
           : "";
         return `
           <button type="button" class="lite-player${hasCover ? " has-cover" : ""}" data-embed="${escapeHtml(embedUrl)}" data-code="${escapeHtml(code)}" aria-label="Play ${escapeHtml(code)}">
