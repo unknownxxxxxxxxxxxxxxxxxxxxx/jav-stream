@@ -50,6 +50,7 @@
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
+  <meta charset="utf-8"/>
   <meta content="Privacy Policy and Terms of Use for JavStream HD." name="description"/>
   <meta content="#0f1115" name="theme-color"/>
   <meta content="website" property="og:type"/>
@@ -1621,6 +1622,7 @@
         }
 
         async function applyDynamicFilterAndRender(highlightCode = "") {
+          if (activeTheaterCard) closeTheaterMode();
           if (isStaticBrowseMode() && !highlightCode) {
             syncUrlHistory();
             currentMaxPages = Number(cfg.totalPages) || 1;
@@ -2024,12 +2026,15 @@
           videoGrid.scrollIntoView({ behavior: "smooth", block: "start" });
         });
 
+        let profSearchTimer = null;
         if (profClearBtn) profClearBtn.hidden = !codeSearchInput.value.trim();
         codeSearchInput.addEventListener("input", () => {
           pState.query = codeSearchInput.value.trim();
           pState.page = 1;
           if (profClearBtn) profClearBtn.hidden = !pState.query;
-          renderProfileCards();
+          if (activeTheaterCard) closeTheaterMode();
+          clearTimeout(profSearchTimer);
+          profSearchTimer = setTimeout(renderProfileCards, 120);
         });
         if (profClearBtn) {
           profClearBtn.addEventListener("click", () => {
