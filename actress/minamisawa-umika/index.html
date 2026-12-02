@@ -880,20 +880,20 @@
           <button type="button" class="btn-mini status-btn" data-status="UNWATCHED">Unwatched (<span id="unwatchedCount">3</span>)</button>
           <button type="button" class="btn-mini status-btn" data-status="WATCHED">Watched (<span id="watchedCount">0</span>)</button>
         </div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;position:relative;">
           <button type="button" id="profileSeriesGuideBtn" class="btn-mini" style="border-color:var(--crimson);">Series &#9662;</button>
           <button type="button" id="profileTagGuideBtn" class="btn-mini" style="border-color:var(--crimson);">Tag &#9662;</button>
           <select id="profileSortSelect" class="btn-mini">
             <option value="newest">Newest First</option>
             <option value="oldest">Oldest First</option>
           </select>
-        </div>
-        <div id="profileSeriesPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:260px;box-shadow:var(--shadow-pop);">
-          <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:6px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);" />
-          <div id="profileSeriesPopoverList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
-        </div>
-        <div id="profileTagPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:235px;box-shadow:var(--shadow-pop);">
-          <div id="profileTagPopoverList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+          <div id="profileSeriesPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:260px;box-shadow:var(--shadow-pop);">
+            <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:6px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);" />
+            <div id="profileSeriesPopoverList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+          <div id="profileTagPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:235px;box-shadow:var(--shadow-pop);">
+            <div id="profileTagPopoverList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
         </div>
       </div>
       
@@ -2304,15 +2304,41 @@
           });
         }
 
+        function clampProfilePopover(popEl, btnEl) {
+          if (!popEl || !btnEl) return;
+          popEl.style.left = "0px";
+          popEl.style.right = "auto";
+          const btnRect = btnEl.getBoundingClientRect();
+          const parentEl = popEl.offsetParent;
+          if (parentEl) {
+            const pRect = parentEl.getBoundingClientRect();
+            popEl.style.left = `${Math.round(btnRect.left - pRect.left)}px`;
+          }
+          const popRect = popEl.getBoundingClientRect();
+          const vw = document.documentElement.clientWidth || window.innerWidth;
+          if (popRect.right > vw - 10) {
+            const curLeft = parseFloat(popEl.style.left || "0");
+            popEl.style.left = `${Math.round(curLeft - (popRect.right - (vw - 10)))}px`;
+          }
+          const recheck = popEl.getBoundingClientRect();
+          if (recheck.left < 10) {
+            const curLeft = parseFloat(popEl.style.left || "0");
+            popEl.style.left = `${Math.round(curLeft + (10 - recheck.left))}px`;
+          }
+        }
+
         if (profSeriesGuideBtn && profSeriesPopover) {
           profSeriesGuideBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             if (profTagPopover) profTagPopover.hidden = true;
             profSeriesPopover.hidden = !profSeriesPopover.hidden;
-            if (!profSeriesPopover.hidden && profSeriesSearchInput) {
-              profSeriesSearchInput.value = "";
-              renderProfileSeriesPopover("");
-              profSeriesSearchInput.focus();
+            if (!profSeriesPopover.hidden) {
+              if (profSeriesSearchInput) {
+                profSeriesSearchInput.value = "";
+                renderProfileSeriesPopover("");
+              }
+              clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
+              if (profSeriesSearchInput) profSeriesSearchInput.focus();
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2339,7 +2365,10 @@
             e.stopPropagation();
             if (profSeriesPopover) profSeriesPopover.hidden = true;
             profTagPopover.hidden = !profTagPopover.hidden;
-            if (!profTagPopover.hidden) renderProfileTagPopover();
+            if (!profTagPopover.hidden) {
+              renderProfileTagPopover();
+              clampProfilePopover(profTagPopover, profTagGuideBtn);
+            }
           });
           profTagPopover.addEventListener("click", (e) => e.stopPropagation());
         }

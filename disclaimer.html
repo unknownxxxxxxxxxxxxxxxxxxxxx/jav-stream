@@ -65,6 +65,7 @@
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
+  <meta charset="utf-8"/>
   <meta content="Legal disclaimer and DMCA copyright information for JavStream HD." name="description"/>
   <meta content="#0f1115" name="theme-color"/>
   <meta content="website" property="og:type"/>
@@ -2224,15 +2225,41 @@
           });
         }
 
+        function clampProfilePopover(popEl, btnEl) {
+          if (!popEl || !btnEl) return;
+          popEl.style.left = "0px";
+          popEl.style.right = "auto";
+          const btnRect = btnEl.getBoundingClientRect();
+          const parentEl = popEl.offsetParent;
+          if (parentEl) {
+            const pRect = parentEl.getBoundingClientRect();
+            popEl.style.left = `${Math.round(btnRect.left - pRect.left)}px`;
+          }
+          const popRect = popEl.getBoundingClientRect();
+          const vw = document.documentElement.clientWidth || window.innerWidth;
+          if (popRect.right > vw - 10) {
+            const curLeft = parseFloat(popEl.style.left || "0");
+            popEl.style.left = `${Math.round(curLeft - (popRect.right - (vw - 10)))}px`;
+          }
+          const recheck = popEl.getBoundingClientRect();
+          if (recheck.left < 10) {
+            const curLeft = parseFloat(popEl.style.left || "0");
+            popEl.style.left = `${Math.round(curLeft + (10 - recheck.left))}px`;
+          }
+        }
+
         if (profSeriesGuideBtn && profSeriesPopover) {
           profSeriesGuideBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             if (profTagPopover) profTagPopover.hidden = true;
             profSeriesPopover.hidden = !profSeriesPopover.hidden;
-            if (!profSeriesPopover.hidden && profSeriesSearchInput) {
-              profSeriesSearchInput.value = "";
-              renderProfileSeriesPopover("");
-              profSeriesSearchInput.focus();
+            if (!profSeriesPopover.hidden) {
+              if (profSeriesSearchInput) {
+                profSeriesSearchInput.value = "";
+                renderProfileSeriesPopover("");
+              }
+              clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
+              if (profSeriesSearchInput) profSeriesSearchInput.focus();
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2259,7 +2286,10 @@
             e.stopPropagation();
             if (profSeriesPopover) profSeriesPopover.hidden = true;
             profTagPopover.hidden = !profTagPopover.hidden;
-            if (!profTagPopover.hidden) renderProfileTagPopover();
+            if (!profTagPopover.hidden) {
+              renderProfileTagPopover();
+              clampProfilePopover(profTagPopover, profTagGuideBtn);
+            }
           });
           profTagPopover.addEventListener("click", (e) => e.stopPropagation());
         }
