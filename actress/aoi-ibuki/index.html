@@ -324,6 +324,41 @@
       touch-action: manipulation;
     }
 
+    #seriesSearchInput::-webkit-search-cancel-button,
+    #profileSeriesSearchInput::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .series-pop-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 1rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .series-pop-clear:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .series-pop-clear[hidden] {
+      display: none !important;
+    }
+
     #seriesPopover,
     #tagPopover {
       box-shadow: var(--shadow-pop);
@@ -895,7 +930,10 @@
             <option value="oldest">Oldest First</option>
           </select>
           <div id="profileSeriesPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:260px;box-shadow:var(--shadow-pop);">
-            <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:7px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:max(16px, 1rem);" />
+            <div style="position:relative;margin-bottom:8px;">
+              <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:7px 30px 7px 10px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:max(16px, 1rem);" />
+              <button type="button" id="profileSeriesSearchClear" class="series-pop-clear" aria-label="Clear series search" hidden>&times;</button>
+            </div>
             <div id="profileSeriesPopoverList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
           </div>
           <div id="profileTagPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:235px;box-shadow:var(--shadow-pop);">
@@ -1777,6 +1815,8 @@
           });
         }
 
+        const seriesSearchClear = document.getElementById("seriesSearchClear");
+
         if (seriesGuideBtn && seriesPopover) {
           seriesGuideBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -1784,6 +1824,7 @@
             seriesPopover.hidden = !seriesPopover.hidden;
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
+              if (seriesSearchClear) seriesSearchClear.hidden = true;
               renderSeriesPopover("");
             }
           });
@@ -1797,7 +1838,17 @@
 
         if (seriesSearchInput) {
           seriesSearchInput.addEventListener("input", () => {
+            if (seriesSearchClear) seriesSearchClear.hidden = !seriesSearchInput.value;
             renderSeriesPopover(seriesSearchInput.value);
+          });
+        }
+
+        if (seriesSearchClear && seriesSearchInput) {
+          seriesSearchClear.addEventListener("click", (e) => {
+            e.stopPropagation();
+            seriesSearchInput.value = "";
+            seriesSearchClear.hidden = true;
+            renderSeriesPopover("");
           });
         }
 
@@ -2391,6 +2442,8 @@
           }
         }
 
+        const profSeriesSearchClear = document.getElementById("profileSeriesSearchClear");
+
         if (profSeriesGuideBtn && profSeriesPopover) {
           profSeriesGuideBtn.addEventListener("click", (e) => {
             e.stopPropagation();
@@ -2399,6 +2452,7 @@
             if (!profSeriesPopover.hidden) {
               if (profSeriesSearchInput) {
                 profSeriesSearchInput.value = "";
+                if (profSeriesSearchClear) profSeriesSearchClear.hidden = true;
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
@@ -2409,7 +2463,17 @@
 
         if (profSeriesSearchInput) {
           profSeriesSearchInput.addEventListener("input", () => {
+            if (profSeriesSearchClear) profSeriesSearchClear.hidden = !profSeriesSearchInput.value;
             renderProfileSeriesPopover(profSeriesSearchInput.value);
+          });
+        }
+
+        if (profSeriesSearchClear && profSeriesSearchInput) {
+          profSeriesSearchClear.addEventListener("click", (e) => {
+            e.stopPropagation();
+            profSeriesSearchInput.value = "";
+            profSeriesSearchClear.hidden = true;
+            renderProfileSeriesPopover("");
           });
         }
 
