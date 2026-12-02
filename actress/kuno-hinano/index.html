@@ -888,7 +888,7 @@
             <option value="oldest">Oldest First</option>
           </select>
           <div id="profileSeriesPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:260px;box-shadow:var(--shadow-pop);">
-            <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:6px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);" />
+            <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:6px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:16px;" />
             <div id="profileSeriesPopoverList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
           </div>
           <div id="profileTagPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:235px;box-shadow:var(--shadow-pop);">
@@ -1749,7 +1749,9 @@
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
               renderSeriesPopover("");
-              seriesSearchInput.focus();
+              if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                seriesSearchInput.focus();
+              }
             }
           });
           seriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2367,7 +2369,9 @@
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
-              if (profSeriesSearchInput) profSeriesSearchInput.focus();
+              if (profSeriesSearchInput && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                profSeriesSearchInput.focus();
+              }
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());

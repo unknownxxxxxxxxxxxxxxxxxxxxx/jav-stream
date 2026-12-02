@@ -1606,7 +1606,9 @@
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
               renderSeriesPopover("");
-              seriesSearchInput.focus();
+              if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                seriesSearchInput.focus();
+              }
             }
           });
           seriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2224,7 +2226,9 @@
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
-              if (profSeriesSearchInput) profSeriesSearchInput.focus();
+              if (profSeriesSearchInput && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+                profSeriesSearchInput.focus();
+              }
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());
