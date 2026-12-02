@@ -317,6 +317,13 @@
       border-radius: 999px;
     }
 
+    input[type="search"],
+    input[type="text"],
+    select {
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+
     #seriesPopover,
     #tagPopover {
       box-shadow: var(--shadow-pop);
@@ -1661,9 +1668,7 @@
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
               renderSeriesPopover("");
-              if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-                seriesSearchInput.focus();
-              }
+              seriesSearchInput.focus();
             }
           });
           seriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2281,9 +2286,7 @@
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
-              if (profSeriesSearchInput && window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-                profSeriesSearchInput.focus();
-              }
+              if (profSeriesSearchInput) profSeriesSearchInput.focus();
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());
