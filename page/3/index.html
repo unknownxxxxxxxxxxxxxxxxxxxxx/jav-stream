@@ -901,7 +901,7 @@
         <button type="button" id="seriesGuideBtn" class="btn-mini" style="flex-shrink:0;border-color:var(--crimson);">Series &#9662;</button>
         <button type="button" id="tagGuideBtn" class="btn-mini" style="flex-shrink:0;border-color:var(--crimson);">Tag &#9662;</button>
         <div id="seriesPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:10px;width:260px;">
-          <input type="search" id="seriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:6px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:16px;" />
+          <input type="search" id="seriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:7px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);font-size:max(16px, 1rem);" />
           <div id="seriesPopoverList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
         </div>
         <div id="tagPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:10px;padding:10px;width:235px;">
@@ -2018,7 +2018,6 @@
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
               renderSeriesPopover("");
-              seriesSearchInput.focus();
             }
           });
           seriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2636,7 +2635,6 @@
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
-              if (profSeriesSearchInput) profSeriesSearchInput.focus();
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());

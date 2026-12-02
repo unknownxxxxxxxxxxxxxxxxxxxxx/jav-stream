@@ -1613,7 +1613,6 @@
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
               renderSeriesPopover("");
-              seriesSearchInput.focus();
             }
           });
           seriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2231,7 +2230,6 @@
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
-              if (profSeriesSearchInput) profSeriesSearchInput.focus();
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());

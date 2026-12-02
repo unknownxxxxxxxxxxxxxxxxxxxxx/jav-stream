@@ -68,6 +68,7 @@
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
   <meta charset="utf-8"/>
+  <meta charset="utf-8"/>
   <meta content="Legal disclaimer and DMCA copyright information for JavStream HD." name="description"/>
   <meta content="#0f1115" name="theme-color"/>
   <meta content="website" property="og:type"/>
@@ -1650,7 +1651,6 @@
             if (!seriesPopover.hidden && seriesSearchInput) {
               seriesSearchInput.value = "";
               renderSeriesPopover("");
-              seriesSearchInput.focus();
             }
           });
           seriesPopover.addEventListener("click", (e) => e.stopPropagation());
@@ -2268,7 +2268,6 @@
                 renderProfileSeriesPopover("");
               }
               clampProfilePopover(profSeriesPopover, profSeriesGuideBtn);
-              if (profSeriesSearchInput) profSeriesSearchInput.focus();
             }
           });
           profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());
