@@ -54,6 +54,7 @@
     }
 
     html {
+      background-color: var(--bg-base);
       scroll-behavior: smooth;
       -webkit-tap-highlight-color: transparent;
     }
@@ -65,9 +66,13 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
       line-height: 1.5;
       min-height: 100vh;
+      min-height: 100dvh;
+      min-height: 100lvh;
+      min-height: max(100lvh, var(--real-vh, 100lvh));
       display: flex;
       flex-direction: column;
       overflow-x: hidden;
+      overflow-x: clip;
     }
 
     main {
@@ -781,7 +786,9 @@
       border-top: 1px solid var(--border-subtle);
       background: var(--bg-surface);
       margin-top: 36px;
-      padding: 22px 16px;
+      padding: 22px 16px calc(22px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 240px 0 0 var(--bg-surface);
+      clip-path: inset(0 0 -240px 0);
       color: var(--text-secondary);
       font-size: 0.85rem;
     }
@@ -2690,5 +2697,6 @@
       }
     })();
     </script>
+<script>var __vhM=new Object(),__sVh=new Function("var w=window.innerWidth||document.documentElement.clientWidth||0,h=window.innerHeight||document.documentElement.clientHeight||0,v=window.visualViewport;v&&Math.abs(v.width-w)<2&&(h=Math.max(h,Math.ceil(v.height)));if(h<=0)return;var o=((screen.orientation&&screen.orientation.type)||(screen.width>screen.height?'L':'P')).charAt(0)+'_'+Math.round(w);(!__vhM[o]||h>__vhM[o])&&(__vhM[o]=h);document.documentElement.style.setProperty('--real-vh',__vhM[o]+'px')");__sVh();window.addEventListener("resize",__sVh);window.addEventListener("orientationchange",__sVh);window.visualViewport&&(window.visualViewport.addEventListener("resize",__sVh),window.visualViewport.addEventListener("scroll",__sVh));</script>
 </body>
 </html>
