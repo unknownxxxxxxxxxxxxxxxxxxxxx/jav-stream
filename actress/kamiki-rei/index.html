@@ -324,7 +324,9 @@
     }
 
     #seriesPopover[hidden],
-    #tagPopover[hidden] {
+    #tagPopover[hidden],
+    #profileTagPopover[hidden],
+    #profileSeriesPopover[hidden] {
       display: none !important;
     }
 
@@ -871,19 +873,30 @@
     </section>
 
     <section style="margin:12px 0;">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;position:relative;">
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
           <button type="button" class="btn-mini status-btn active" data-status="ALL">All (18)</button>
           <button type="button" class="btn-mini status-btn" data-status="SAVED">Saved (<span id="savedCount">0</span>)</button>
           <button type="button" class="btn-mini status-btn" data-status="UNWATCHED">Unwatched (<span id="unwatchedCount">18</span>)</button>
           <button type="button" class="btn-mini status-btn" data-status="WATCHED">Watched (<span id="watchedCount">0</span>)</button>
         </div>
-        <select id="profileSortSelect" class="btn-mini">
-          <option value="newest">Newest First</option>
-          <option value="oldest">Oldest First</option>
-        </select>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+          <button type="button" id="profileSeriesGuideBtn" class="btn-mini" style="border-color:var(--crimson);">Series &#9662;</button>
+          <button type="button" id="profileTagGuideBtn" class="btn-mini" style="border-color:var(--crimson);">Tag &#9662;</button>
+          <select id="profileSortSelect" class="btn-mini">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+        <div id="profileSeriesPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:260px;box-shadow:var(--shadow-pop);">
+          <input type="search" id="profileSeriesSearchInput" placeholder="Jump to series..." style="width:100%;padding:6px 10px;margin-bottom:8px;border-radius:7px;border:1px solid var(--border-subtle);background:var(--bg-base);color:var(--text-primary);" />
+          <div id="profileSeriesPopoverList" style="max-height:200px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+        <div id="profileTagPopover" hidden style="position:absolute;left:0;top:calc(100% + 6px);z-index:45;background:var(--bg-elevated);border:1px solid rgba(225,29,72,0.4);border-radius:10px;padding:10px;width:235px;box-shadow:var(--shadow-pop);">
+          <div id="profileTagPopoverList" style="max-height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
       </div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;"><button type="button" class="btn-mini prof-series-btn active" data-series="ALL">All Series</button><button type="button" class="btn-mini prof-series-btn" data-series="START">START (10)</button><button type="button" class="btn-mini prof-series-btn" data-series="STARS">STARS (7)</button><button type="button" class="btn-mini prof-series-btn" data-series="SDDE">SDDE (1)</button></div>
+      <div id="profileSeriesFilterRow" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-top:8px;"><button type="button" class="btn-mini prof-series-btn active" data-series="ALL">All Series</button><button type="button" class="btn-mini prof-series-btn" data-series="START">START (10)</button><button type="button" class="btn-mini prof-series-btn" data-series="STARS">STARS (7)</button><button type="button" class="btn-mini prof-series-btn" data-series="SDDE">SDDE (1)</button></div>
     </section>
 
     <section id="videoGrid" class="video-grid">
@@ -2593,14 +2606,196 @@
         const allProfileCards = Array.from(videoGrid.querySelectorAll(".video-card[data-code]"));
         const profileSortSelect = document.getElementById("profileSortSelect");
         const profClearBtn = document.getElementById("searchClear");
+        const profSeriesGuideBtn = document.getElementById("profileSeriesGuideBtn");
+        const profSeriesPopover = document.getElementById("profileSeriesPopover");
+        const profSeriesSearchInput = document.getElementById("profileSeriesSearchInput");
+        const profSeriesPopoverList = document.getElementById("profileSeriesPopoverList");
+        const profTagGuideBtn = document.getElementById("profileTagGuideBtn");
+        const profTagPopover = document.getElementById("profileTagPopover");
+        const profTagPopoverList = document.getElementById("profileTagPopoverList");
+        const profParams = new URLSearchParams(window.location.search);
+        const rawProfSeries = (profParams.get("series") || "ALL").trim();
         const pState = {
           query: "",
           status: "ALL",
-          series: "ALL",
+          series: (!rawProfSeries || rawProfSeries.toUpperCase() === "ALL") ? "ALL" : rawProfSeries.toUpperCase(),
+          tag: (profParams.get("tag") || "ALL").trim() || "ALL",
           sort: "newest",
           page: 1,
           totalPages: 1,
         };
+
+        function getProfileSeriesEntries() {
+          const counts = new Map();
+          allProfileCards.forEach((card) => {
+            const ser = (card.getAttribute("data-series") || "").trim();
+            if (ser) counts.set(ser, (counts.get(ser) || 0) + 1);
+          });
+          return Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+        }
+
+        function updateProfileSeriesButtonLabel() {
+          if (!profSeriesGuideBtn) return;
+          if (pState.series === "ALL") {
+            profSeriesGuideBtn.innerHTML = "Series &#9662;";
+            profSeriesGuideBtn.style.background = "";
+            profSeriesGuideBtn.style.color = "";
+          } else {
+            profSeriesGuideBtn.innerHTML = `Series: ${escapeHtml(pState.series)} &#9662;`;
+            profSeriesGuideBtn.style.background = "rgba(225, 29, 72, 0.18)";
+            profSeriesGuideBtn.style.color = "#fff";
+          }
+        }
+
+        function renderProfileSeriesPopover(filterText) {
+          if (!profSeriesPopoverList) return;
+          const q = String(filterText || "").trim().toLowerCase();
+          const entries = getProfileSeriesEntries();
+          const rows = [
+            { code: "ALL", label: `All Series (${allProfileCards.length})` },
+            ...entries.map(([code, cnt]) => ({ code, label: `${code} (${cnt})` })),
+          ];
+          const filtered = rows.filter((r) => r.label.toLowerCase().includes(q));
+          profSeriesPopoverList.innerHTML = filtered
+            .map((r) => {
+              const isAct = pState.series === r.code;
+              return `<button type="button" class="series-pop-item ${isAct ? "active" : ""}" data-prof-series-opt="${escapeHtml(r.code)}">${escapeHtml(r.label)}</button>`;
+            })
+            .join("") || `<div style="font-size:0.8rem;color:var(--text-muted);padding:6px;">No matching series</div>`;
+        }
+
+        function setActiveProfileSeries(seriesCode) {
+          pState.series = seriesCode || "ALL";
+          pState.page = 1;
+          document.querySelectorAll(".prof-series-btn").forEach((b) => {
+            const active = (b.getAttribute("data-series") || "ALL") === pState.series;
+            b.classList.toggle("active", active);
+            if (active && b.scrollIntoView) {
+              b.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+            }
+          });
+          updateProfileSeriesButtonLabel();
+          renderProfileSeriesPopover(profSeriesSearchInput ? profSeriesSearchInput.value : "");
+          renderProfileCards();
+        }
+
+        function getCardTagsList(card) {
+          return Array.from(card.querySelectorAll(".tag-pill"))
+            .map((el) => (el.getAttribute("data-tag") || el.textContent.replace(/^#/, "")).trim())
+            .filter(Boolean);
+        }
+
+        function updateProfileTagButtonLabel() {
+          if (!profTagGuideBtn) return;
+          if (pState.tag === "ALL") {
+            profTagGuideBtn.innerHTML = "Tag &#9662;";
+            profTagGuideBtn.style.background = "";
+            profTagGuideBtn.style.color = "";
+          } else if (pState.tag === "UNTAGGED") {
+            profTagGuideBtn.innerHTML = "Tag: Untagged &#9662;";
+            profTagGuideBtn.style.background = "rgba(225, 29, 72, 0.18)";
+            profTagGuideBtn.style.color = "#fff";
+          } else {
+            profTagGuideBtn.innerHTML = `Tag: #${escapeHtml(pState.tag)} &#9662;`;
+            profTagGuideBtn.style.background = "rgba(225, 29, 72, 0.18)";
+            profTagGuideBtn.style.color = "#fff";
+          }
+        }
+
+        function renderProfileTagPopover() {
+          if (!profTagPopoverList) return;
+          const counts = new Map();
+          let untaggedCnt = 0;
+          allProfileCards.forEach((card) => {
+            const tags = getCardTagsList(card);
+            if (!tags.length) {
+              untaggedCnt += 1;
+            } else {
+              tags.forEach((tg) => counts.set(tg, (counts.get(tg) || 0) + 1));
+            }
+          });
+          const sortedTags = Array.from(counts.entries()).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+          const rows = [
+            { val: "ALL", label: `All Tags (${allProfileCards.length})` },
+            { val: "UNTAGGED", label: `Untagged (No Tag) (${untaggedCnt})` },
+            ...sortedTags.map(([name, cnt]) => ({ val: name, label: `#${name} (${cnt})` })),
+          ];
+          profTagPopoverList.innerHTML = rows
+            .map((r) => {
+              const isAct = pState.tag.toLowerCase() === r.val.toLowerCase();
+              return `<button type="button" class="series-pop-item ${isAct ? "active" : ""}" data-prof-tag-opt="${escapeHtml(r.val)}">${escapeHtml(r.label)}</button>`;
+            })
+            .join("");
+        }
+
+        renderProfileTagPopover();
+        updateProfileTagButtonLabel();
+
+        renderProfileSeriesPopover("");
+        updateProfileSeriesButtonLabel();
+        if (pState.series !== "ALL") {
+          document.querySelectorAll(".prof-series-btn").forEach((b) => {
+            b.classList.toggle("active", (b.getAttribute("data-series") || "ALL") === pState.series);
+          });
+        }
+
+        if (profSeriesGuideBtn && profSeriesPopover) {
+          profSeriesGuideBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (profTagPopover) profTagPopover.hidden = true;
+            profSeriesPopover.hidden = !profSeriesPopover.hidden;
+            if (!profSeriesPopover.hidden && profSeriesSearchInput) {
+              profSeriesSearchInput.value = "";
+              renderProfileSeriesPopover("");
+              profSeriesSearchInput.focus();
+            }
+          });
+          profSeriesPopover.addEventListener("click", (e) => e.stopPropagation());
+        }
+
+        if (profSeriesSearchInput) {
+          profSeriesSearchInput.addEventListener("input", () => {
+            renderProfileSeriesPopover(profSeriesSearchInput.value);
+          });
+        }
+
+        if (profSeriesPopoverList) {
+          profSeriesPopoverList.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-prof-series-opt]");
+            if (!btn) return;
+            const chosen = btn.getAttribute("data-prof-series-opt") || "ALL";
+            if (profSeriesPopover) profSeriesPopover.hidden = true;
+            setActiveProfileSeries(chosen);
+          });
+        }
+
+        if (profTagGuideBtn && profTagPopover) {
+          profTagGuideBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (profSeriesPopover) profSeriesPopover.hidden = true;
+            profTagPopover.hidden = !profTagPopover.hidden;
+            if (!profTagPopover.hidden) renderProfileTagPopover();
+          });
+          profTagPopover.addEventListener("click", (e) => e.stopPropagation());
+        }
+
+        document.addEventListener("click", () => {
+          if (profSeriesPopover) profSeriesPopover.hidden = true;
+          if (profTagPopover) profTagPopover.hidden = true;
+        });
+
+        if (profTagPopoverList) {
+          profTagPopoverList.addEventListener("click", (e) => {
+            const btn = e.target.closest("[data-prof-tag-opt]");
+            if (!btn) return;
+            pState.tag = btn.getAttribute("data-prof-tag-opt") || "ALL";
+            pState.page = 1;
+            profTagPopover.hidden = true;
+            updateProfileTagButtonLabel();
+            renderProfileTagPopover();
+            renderProfileCards();
+          });
+        }
 
         function updateProfileCounters() {
           let s = 0;
@@ -2642,15 +2837,29 @@
             if (pState.status === "WATCHED" && !watchedSet.has(code)) return false;
             if (pState.status === "UNWATCHED" && watchedSet.has(code)) return false;
             if (pState.series !== "ALL" && ser !== pState.series) return false;
+            const cardTagsLower = getCardTagsList(card).map((t) => t.toLowerCase());
+            if (pState.tag !== "ALL") {
+              if (pState.tag === "UNTAGGED") {
+                if (cardTagsLower.length > 0) return false;
+              } else if (!cardTagsLower.includes(pState.tag.toLowerCase())) {
+                return false;
+              }
+            }
             if (q) {
-              const codeLower = code.toLowerCase();
-              const codeCompact = codeLower.replace(/[\s-]+/g, "");
-              const profNames = Array.from(card.querySelectorAll(".video-profile"))
-                .map((el) => el.textContent.trim().toLowerCase())
-                .join(" ");
-              const matchCode = codeLower.includes(q) || (qCompact && codeCompact.includes(qCompact));
-              const matchProf = profNames.includes(q);
-              if (!matchCode && !matchProf) return false;
+              if (q.startsWith("#")) {
+                const tQuery = q.slice(1).trim();
+                if (tQuery && !cardTagsLower.some((t) => t.includes(tQuery))) return false;
+              } else {
+                const codeLower = code.toLowerCase();
+                const codeCompact = codeLower.replace(/[\s-]+/g, "");
+                const profNames = Array.from(card.querySelectorAll(".video-profile"))
+                  .map((el) => el.textContent.trim().toLowerCase())
+                  .join(" ");
+                const matchCode = codeLower.includes(q) || (qCompact && codeCompact.includes(qCompact));
+                const matchProf = profNames.includes(q);
+                const matchTag = cardTagsLower.some((t) => t.includes(q));
+                if (!matchCode && !matchProf && !matchTag) return false;
+              }
             }
             return true;
           });
@@ -2725,11 +2934,7 @@
         });
         document.querySelectorAll(".prof-series-btn").forEach((btn) => {
           btn.addEventListener("click", () => {
-            document.querySelectorAll(".prof-series-btn").forEach((b) => b.classList.remove("active"));
-            btn.classList.add("active");
-            pState.series = btn.getAttribute("data-series") || "ALL";
-            pState.page = 1;
-            renderProfileCards();
+            setActiveProfileSeries(btn.getAttribute("data-series") || "ALL");
           });
         });
         if (profileSortSelect) {
